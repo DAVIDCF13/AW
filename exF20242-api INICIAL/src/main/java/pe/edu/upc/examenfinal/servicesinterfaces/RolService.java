@@ -2,36 +2,51 @@ package pe.edu.upc.examenfinal.servicesinterfaces;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import pe.edu.upc.examenfinal.dtos.RolDTO;
 import pe.edu.upc.examenfinal.entities.Rol;
 import pe.edu.upc.examenfinal.repositories.RolRepository;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class RolService {
-
     @Autowired
     private RolRepository rolRepository;
-
-    public Rol create(Rol rol) {
-        return rolRepository.save(rol);
+    private RolDTO convertToDto(Rol rol) {
+        if (rol == null) return null;
+        RolDTO dto = new RolDTO();
+        dto.setId(rol.getId());
+        dto.setNombre(rol.getNombre());
+        return dto;
     }
 
-    public List<Rol> findAll() {
-        return rolRepository.findAll();
-    }
-
-    public Rol getById(Long id) {
-        return rolRepository.findById(id).orElse(null);
-    }
-
-    public Rol update(Long id, Rol rolDetails) {
-        Rol rol = rolRepository.findById(id).orElse(null);
-        if (rol != null) {
-            rol.setNombre(rolDetails.getNombre());
-            rol = rolRepository.save(rol);
-        }
+    private Rol convertToEntity(RolDTO dto) {
+        if (dto == null) return null;
+        Rol rol = new Rol();
+        rol.setNombre(dto.getNombre());
         return rol;
+    }
+
+    public List<RolDTO> findAllDTO() {
+        return rolRepository.findAll().stream().map(this::convertToDto).collect(Collectors.toList());
+    }
+
+    public RolDTO create(RolDTO dto) {
+        Rol rolToSave = convertToEntity(dto);
+        Rol savedRol = rolRepository.save(rolToSave);
+        return convertToDto(savedRol);
+    }
+
+    public RolDTO update(Long id, RolDTO dto) {
+        Rol rol = rolRepository.findById(id).orElse(null);
+
+        if (rol != null) {
+            rol.setNombre(dto.getNombre());
+            Rol updatedRol = rolRepository.save(rol);
+            return convertToDto(updatedRol);
+        }
+        return null;
     }
 
     public void delete(Long id) {

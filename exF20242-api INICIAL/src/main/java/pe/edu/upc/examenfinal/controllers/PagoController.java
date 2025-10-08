@@ -2,10 +2,12 @@ package pe.edu.upc.examenfinal.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.upc.examenfinal.dtos.PagoDTO;
 import pe.edu.upc.examenfinal.servicesinterfaces.PagoService;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -20,19 +22,30 @@ public class PagoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'TURISTA')")
     public ResponseEntity<List<PagoDTO>> findAll() {
         return new ResponseEntity<>(pagoService.findAllDTO(), HttpStatus.OK);
     }
 
-    @PostMapping
-    public ResponseEntity<PagoDTO> create(@RequestBody PagoDTO dto) {
+    @PostMapping("/inserta")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'TURISTA')")
+    public ResponseEntity<PagoDTO> create(@Valid @RequestBody PagoDTO dto) {
         return new ResponseEntity<>(pagoService.create(dto), HttpStatus.CREATED);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<PagoDTO> update(@PathVariable Long id, @RequestBody PagoDTO dto) {
+    @PutMapping("/modifica/{id}")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'TURISTA')")
+    public ResponseEntity<PagoDTO> update(@PathVariable Long id, @Valid @RequestBody PagoDTO dto) {
         PagoDTO updated = pagoService.update(id, dto);
         if(updated == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         return new ResponseEntity<>(updated, HttpStatus.OK);
+    }
+
+    @GetMapping("/rango-anios")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'TURISTA')")
+    public ResponseEntity<List<PagoDTO>> getPagosEntreAnios(
+            @RequestParam int anioInicio,
+            @RequestParam int anioFin) {
+        return new ResponseEntity<>(pagoService.findPagosEntreAnios(anioInicio, anioFin), HttpStatus.OK);
     }
 }

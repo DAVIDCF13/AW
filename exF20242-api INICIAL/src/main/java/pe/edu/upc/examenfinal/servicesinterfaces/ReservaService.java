@@ -9,7 +9,9 @@ import pe.edu.upc.examenfinal.repositories.ReservaRepository;
 import pe.edu.upc.examenfinal.repositories.TransporteRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ReservaService {
@@ -31,18 +33,7 @@ public class ReservaService {
 
     public List<ReservaDTO> findAll() {
         List<Reserva> reservas = reservaRepository.findAll();
-        List<ReservaDTO> result = new ArrayList<>();
-        for (Reserva r : reservas) {
-            ReservaDTO dto = new ReservaDTO();
-            dto.setId(r.getId());
-            dto.setAlojamientoId(r.getAlojamiento().getId());
-            dto.setPaqueteTuristicoId(r.getPaqueteTuristico().getId());
-            dto.setTransporteId(r.getTransporte() != null ? r.getTransporte().getId() : null);
-            dto.setFecha(r.getFecha());
-            dto.setCantidadPersonas(r.getCantidadPersonas());
-            result.add(dto);
-        }
-        return result;
+        return reservas.stream().map(this::toDTO).toList();
     }
 
     public ReservaDTO create(ReservaDTO dto) {
@@ -53,6 +44,7 @@ public class ReservaService {
                 .orElseThrow(() -> new RuntimeException("Alojamiento no encontrado")));
         r.setPaqueteTuristico(paqueteRepository.findById(dto.getPaqueteTuristicoId())
                 .orElseThrow(() -> new RuntimeException("Paquete turístico no encontrado")));
+
         if (dto.getTransporteId() != null) {
             r.setTransporte(transporteRepository.findById(dto.getTransporteId())
                     .orElseThrow(() -> new RuntimeException("Transporte no encontrado")));
@@ -83,5 +75,42 @@ public class ReservaService {
         reservaRepository.save(r);
         dto.setId(r.getId());
         return dto;
+    }
+
+    public List<ReservaDTO> findByAlojamiento(Long alojamientoId) {
+        List<Reserva> reservas = reservaRepository.findByAlojamiento(alojamientoId);
+        return reservas.stream().map(this::toDTO).toList();
+    }
+
+    public List<Map<String, Object>> findPaquetesConMasDeNReservas(Long minimo) {
+        List<Object[]> results = reservaRepository.findPaquetesConMasDeNReservas(minimo);
+        List<Map<String, Object>> response = new ArrayList<>();
+        for (Object[] obj : results) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("paquete", obj[0]);
+            map.put("totalReservas", obj[1]);
+            response.add(map);
+        }
+        return response;
+    }
+
+    public List<ReservaDTO> findReservasEntreAnios(int anioInicio, int anioFin) {
+        List<Reserva> reservas = reservaRepository.findReservasEntreAnios(anioInicio, anioFin);
+        return reservas.stream().map(this::toDTO).toList();
+    }
+
+    public List<Object[]> countReservasPorTransporte() {
+        return reservaRepository.countReservasPorTransporte();
+    }
+
+    private ReservaDTO toDTO(Reserva r) {
+        return new ReservaDTO(
+                r.getId(),
+                r.getAlojamiento().getId(),
+                r.getPaqueteTuristico().getId(),
+                r.getTransporte() != null ? r.getTransporte().getId() : null,
+                r.getFecha(),
+                r.getCantidadPersonas()
+        );
     }
 }

@@ -2,10 +2,12 @@ package pe.edu.upc.examenfinal.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.upc.examenfinal.dtos.ProductoLocalDTO;
 import pe.edu.upc.examenfinal.servicesinterfaces.ProductoLocalService;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -20,22 +22,28 @@ public class ProductoLocalController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('LOCAL', 'ADMINISTRADOR')")
     public ResponseEntity<List<ProductoLocalDTO>> findAll() {
         return ResponseEntity.ok(productoLocalService.findAll());
     }
 
     @PostMapping("/inserta")
-    public ResponseEntity<ProductoLocalDTO> create(@RequestBody ProductoLocalDTO dto) {
-        return new ResponseEntity<>(productoLocalService.create(dto), HttpStatus.CREATED);
+    @PreAuthorize("hasAnyRole('LOCAL', 'ADMINISTRADOR')")
+    public ResponseEntity<ProductoLocalDTO> create(@Valid @RequestBody ProductoLocalDTO dto) {
+        ProductoLocalDTO saved = productoLocalService.create(dto);
+        return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 
     @PutMapping("/modifica/{id}")
-    public ResponseEntity<ProductoLocalDTO> update(@PathVariable Long id, @RequestBody ProductoLocalDTO dto) {
+    @PreAuthorize("hasAnyRole('LOCAL', 'ADMINISTRADOR')")
+    public ResponseEntity<ProductoLocalDTO> update(@PathVariable Long id, @Valid @RequestBody ProductoLocalDTO dto) {
         ProductoLocalDTO updated = productoLocalService.update(id, dto);
-        if (updated != null) {
-            return ResponseEntity.ok(updated);
+
+        if (updated == null) {
+            return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.notFound().build();
+
+        return ResponseEntity.ok(updated);
     }
 }
 

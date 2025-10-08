@@ -1,10 +1,10 @@
 package pe.edu.upc.examenfinal.servicesinterfaces;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import pe.edu.upc.examenfinal.dtos.PuntosFidelidadDTO;
 import pe.edu.upc.examenfinal.entities.PuntosFidelidad;
 import pe.edu.upc.examenfinal.repositories.PuntosFidelidadRepository;
+import pe.edu.upc.examenfinal.repositories.UsuarioRepository;
 
 import java.util.List;
 
@@ -12,38 +12,54 @@ import java.util.List;
 public class PuntosFidelidadService {
 
     private final PuntosFidelidadRepository puntosFidelidadRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public PuntosFidelidadService(PuntosFidelidadRepository puntosFidelidadRepository) {
+    public PuntosFidelidadService(PuntosFidelidadRepository puntosFidelidadRepository, UsuarioRepository usuarioRepository) {
         this.puntosFidelidadRepository = puntosFidelidadRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
-    public List<PuntosFidelidad> findAll() {
-        return puntosFidelidadRepository.findAll();
+    private PuntosFidelidadDTO toDTO(PuntosFidelidad p) {
+        if (p == null) return null;
+        PuntosFidelidadDTO dto = new PuntosFidelidadDTO();
+        dto.setId(p.getId());
+        dto.setPuntosAcumulados(p.getPuntosAcumulados());
+
+        dto.setUsuarioId(p.getUsuario() != null ? p.getUsuario().getId() : null);
+
+        return dto;
     }
 
-    public PuntosFidelidad create(PuntosFidelidad puntos) {
-        return puntosFidelidadRepository.save(puntos);
-    }
+    private PuntosFidelidad toEntity(PuntosFidelidadDTO dto) {
+        PuntosFidelidad p = new PuntosFidelidad();
+        p.setPuntosAcumulados(dto.getPuntosAcumulados());
 
-    public PuntosFidelidad update(Long id, PuntosFidelidad puntos) {
-        PuntosFidelidad buscado = puntosFidelidadRepository.findById(id).orElse(null);
-        if (buscado != null) {
-            new ModelMapper().map(puntos, buscado);
-            return puntosFidelidadRepository.save(buscado);
-        }
-        return null;
+        p.setUsuario(usuarioRepository.findById(dto.getUsuarioId()).orElse(null));
+
+        return p;
     }
 
     public List<PuntosFidelidadDTO> findAllDTO() {
-        ModelMapper mapper = new ModelMapper();
-        return findAll().stream()
-                .map(p -> {
-                    PuntosFidelidadDTO dto = new PuntosFidelidadDTO();
-                    dto.setId(p.getId());
-                    dto.setUsuarioId(p.getUsuario().getId());
-                    dto.setPuntosAcumulados(p.getPuntosAcumulados());
-                    return dto;
-                })
-                .toList();
+        return puntosFidelidadRepository.findAll().stream().map(this::toDTO).toList();
+    }
+
+    public PuntosFidelidadDTO create(PuntosFidelidadDTO dto) {
+        PuntosFidelidad pToSave = toEntity(dto);
+        PuntosFidelidad saved = puntosFidelidadRepository.save(pToSave);
+        return toDTO(saved);
+    }
+
+    public PuntosFidelidadDTO update(Long id, PuntosFidelidadDTO dto) {
+        PuntosFidelidad p = puntosFidelidadRepository.findById(id).orElse(null);
+
+        if (p != null) {
+            p.setPuntosAcumulados(dto.getPuntosAcumulados());
+
+            p.setUsuario(usuarioRepository.findById(dto.getUsuarioId()).orElse(null));
+
+            PuntosFidelidad updated = puntosFidelidadRepository.save(p);
+            return toDTO(updated);
+        }
+        return null;
     }
 }

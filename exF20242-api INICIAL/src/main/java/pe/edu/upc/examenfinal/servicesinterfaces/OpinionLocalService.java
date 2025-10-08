@@ -24,35 +24,51 @@ public class OpinionLocalService {
         this.productoLocalRepository = productoLocalRepository;
     }
 
-    public List<OpinionLocalDTO> findAll() {
-        return opinionLocalRepository.findAll().stream().map(op -> {
-            OpinionLocalDTO dto = new OpinionLocalDTO();
-            dto.setId(op.getId());
-            dto.setComentario(op.getComentario());
-            dto.setCalificacion(op.getCalificacion());
-            dto.setUsuarioId(op.getUsuario().getId());
-            dto.setProductoLocalId(op.getProductoLocal().getId());
-            return dto;
-        }).collect(Collectors.toList());
-    }
-
-    public OpinionLocal create(OpinionLocalDTO dto) {
+    private OpinionLocal convertToEntity(OpinionLocalDTO dto) {
         OpinionLocal op = new OpinionLocal();
         op.setComentario(dto.getComentario());
         op.setCalificacion(dto.getCalificacion());
         op.setUsuario(usuarioRepository.findById(dto.getUsuarioId()).orElse(null));
         op.setProductoLocal(productoLocalRepository.findById(dto.getProductoLocalId()).orElse(null));
-        return opinionLocalRepository.save(op);
+        return op;
     }
 
-    public OpinionLocal update(Long id, OpinionLocalDTO dto) {
+    private OpinionLocalDTO convertToDto(OpinionLocal op) {
+        if (op == null) return null;
+        OpinionLocalDTO dto = new OpinionLocalDTO();
+        dto.setId(op.getId());
+        dto.setComentario(op.getComentario());
+        dto.setCalificacion(op.getCalificacion());
+        dto.setUsuarioId(op.getUsuario() != null ? op.getUsuario().getId() : null);
+        dto.setProductoLocalId(op.getProductoLocal() != null ? op.getProductoLocal().getId() : null);
+        return dto;
+    }
+
+    public List<OpinionLocalDTO> findAll() {
+        return opinionLocalRepository.findAll().stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    public OpinionLocalDTO create(OpinionLocalDTO dto) {
+        OpinionLocal opToSave = convertToEntity(dto);
+        OpinionLocal savedOp = opinionLocalRepository.save(opToSave);
+
+        return convertToDto(savedOp);
+    }
+
+    public OpinionLocalDTO update(Long id, OpinionLocalDTO dto) {
         OpinionLocal op = opinionLocalRepository.findById(id).orElse(null);
+
         if (op != null) {
             op.setComentario(dto.getComentario());
             op.setCalificacion(dto.getCalificacion());
             op.setUsuario(usuarioRepository.findById(dto.getUsuarioId()).orElse(null));
             op.setProductoLocal(productoLocalRepository.findById(dto.getProductoLocalId()).orElse(null));
-            return opinionLocalRepository.save(op);
+
+            OpinionLocal updatedOp = opinionLocalRepository.save(op);
+
+            return convertToDto(updatedOp);
         }
         return null;
     }

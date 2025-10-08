@@ -18,7 +18,7 @@ public class ProductoLocal implements Serializable {
     @Column(nullable = false)
     private Double precio;
 
-    @Column(nullable = true) // <- agregado
+    @Column(nullable = true)
     private String descripcion;
 
     @ManyToOne

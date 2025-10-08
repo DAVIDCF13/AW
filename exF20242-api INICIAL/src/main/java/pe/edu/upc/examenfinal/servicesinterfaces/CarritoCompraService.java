@@ -13,20 +13,17 @@ import java.util.List;
 
 @Service
 public class CarritoCompraService {
-
     private final CarritoCompraRepository carritoCompraRepository;
     private final UsuarioRepository usuarioRepository;
     private final ProductoLocalRepository productoLocalRepository;
 
-    public CarritoCompraService(CarritoCompraRepository carritoCompraRepository,
-                                UsuarioRepository usuarioRepository,
-                                ProductoLocalRepository productoLocalRepository) {
+    public CarritoCompraService(CarritoCompraRepository carritoCompraRepository,UsuarioRepository usuarioRepository, ProductoLocalRepository productoLocalRepository) {
         this.carritoCompraRepository = carritoCompraRepository;
         this.usuarioRepository = usuarioRepository;
         this.productoLocalRepository = productoLocalRepository;
     }
 
-    public List<CarritoCompraDTO> findAll() {
+    public List<CarritoCompraDTO> findAllDTO() {
         return carritoCompraRepository.findAll().stream().map(this::toDTO).toList();
     }
 
@@ -53,8 +50,8 @@ public class CarritoCompraService {
 
         carrito.setUsuario(usuarioRepository.findById(dto.getUsuarioId()).orElse(null));
 
-        // Actualizamos detalles
         carrito.getDetalles().clear();
+
         List<DetalleCarrito> detalles = dto.getDetalles().stream().map(d -> {
             DetalleCarrito detalle = new DetalleCarrito();
             detalle.setProductoLocal(productoLocalRepository.findById(d.getProductoLocalId()).orElse(null));
@@ -62,6 +59,7 @@ public class CarritoCompraService {
             detalle.setCarritoCompra(carrito);
             return detalle;
         }).toList();
+
         carrito.setDetalles(detalles);
 
         carritoCompraRepository.save(carrito);

@@ -63,7 +63,6 @@ public class TransporteService {
 
         transporteRepository.save(transporte);
 
-        // Devolver DTO con IDs asignados
         dto.setReservaId(dto.getReservaId());
         dto.setPaqueteTuristicoId(dto.getPaqueteTuristicoId());
         return dto;

@@ -1,7 +1,7 @@
 package pe.edu.upc.examenfinal.servicesinterfaces;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import pe.edu.upc.examenfinal.dtos.DestinoDTO;
 import pe.edu.upc.examenfinal.entities.Destino;
 import pe.edu.upc.examenfinal.repositories.DestinoRepository;
 
@@ -9,6 +9,7 @@ import java.util.List;
 
 @Service
 public class DestinoService {
+
     private final DestinoRepository destinoRepository;
 
     public DestinoService(DestinoRepository destinoRepository) {
@@ -19,16 +20,21 @@ public class DestinoService {
         return destinoRepository.findAll();
     }
 
-    public Destino create(Destino destino) {
+    public Destino create(DestinoDTO destinoDTO) {
+        Destino destino = new Destino();
+        destino.setNombre(destinoDTO.getNombre());
+        destino.setPais(destinoDTO.getPais());
+        destino.setDescripcion(destinoDTO.getDescripcion());
+
         return destinoRepository.save(destino);
     }
 
-    public Destino update(Long id, Destino destino) {
-        Destino buscado = destinoRepository.findById(id).orElse(null);
-        if (buscado != null) {
-            new ModelMapper().map(destino, buscado);
-            return destinoRepository.save(buscado);
-        }
-        return null;
+    public Destino update(Long id, DestinoDTO destinoDTO) {
+        Destino buscado = destinoRepository.findById(id).orElseThrow(() -> new RuntimeException("Destino no encontrado con ID: " + id));
+        buscado.setNombre(destinoDTO.getNombre());
+        buscado.setPais(destinoDTO.getPais());
+        buscado.setDescripcion(destinoDTO.getDescripcion());
+
+        return destinoRepository.save(buscado);
     }
 }

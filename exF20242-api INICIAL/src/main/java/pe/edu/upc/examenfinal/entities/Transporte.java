@@ -13,7 +13,7 @@ public class Transporte implements Serializable {
     private Long id;
 
     @Column(nullable = false)
-    private String tipo; // ej: bus, avion, barco
+    private String tipo;
 
     @Column(nullable = false)
     private String empresa;
@@ -21,11 +21,9 @@ public class Transporte implements Serializable {
     @Column(nullable = false)
     private Double precio;
 
-    // Relación con Reserva: un transporte puede estar en varias reservas
     @OneToMany(mappedBy = "transporte", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Reserva> reservas;
 
-    // Getters y Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

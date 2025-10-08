@@ -2,13 +2,13 @@ package pe.edu.upc.examenfinal.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.upc.examenfinal.dtos.PaqueteActividadDTO;
-import pe.edu.upc.examenfinal.entities.PaqueteActividad;
 import pe.edu.upc.examenfinal.servicesinterfaces.PaqueteActividadService;
 
+import javax.validation.Valid;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/paqueteActividad")
@@ -22,39 +22,26 @@ public class PaqueteActividadController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('LOCAL', 'ADMINISTRADOR')")
     public ResponseEntity<List<PaqueteActividadDTO>> findAll() {
-        List<PaqueteActividadDTO> dtos = service.findAll()
-                .stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-        return new ResponseEntity<>(dtos, HttpStatus.OK);
+        return new ResponseEntity<>(service.findAllDTO(), HttpStatus.OK);
     }
 
-    @PostMapping
-    public ResponseEntity<PaqueteActividadDTO> create(@RequestBody PaqueteActividadDTO dto) {
-        PaqueteActividad saved = service.create(dto);
-        return new ResponseEntity<>(convertToDTO(saved), HttpStatus.CREATED);
+    @PostMapping("/inserta")
+    @PreAuthorize("hasAnyRole('LOCAL', 'ADMINISTRADOR')")
+    public ResponseEntity<PaqueteActividadDTO> create(@Valid @RequestBody PaqueteActividadDTO dto) {
+        PaqueteActividadDTO saved = service.create(dto);
+        return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<PaqueteActividadDTO> update(@PathVariable Long id,
-                                                      @RequestBody PaqueteActividadDTO dto) {
-        PaqueteActividad updated = service.update(id, dto);
-        if (updated != null) {
-            return new ResponseEntity<>(convertToDTO(updated), HttpStatus.OK);
+    @PutMapping("/modifica/{id}")
+    @PreAuthorize("hasAnyRole('LOCAL', 'ADMINISTRADOR')")
+    public ResponseEntity<PaqueteActividadDTO> update(@PathVariable Long id, @Valid @RequestBody PaqueteActividadDTO dto) {
+        PaqueteActividadDTO updated = service.update(id, dto);
+
+        if (updated == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-    }
-
-    private PaqueteActividadDTO convertToDTO(PaqueteActividad p) {
-        PaqueteActividadDTO dto = new PaqueteActividadDTO();
-        dto.setId(p.getId());
-        dto.setNombre(p.getNombre());
-        dto.setPrecio(p.getPrecio());
-        dto.setPaqueteTuristicoId(p.getPaqueteTuristico() != null ? p.getPaqueteTuristico().getId() : null);
-        dto.setActividadId(p.getActividades() != null && !p.getActividades().isEmpty()
-                ? p.getActividades().get(0).getId()
-                : null);
-        return dto;
+        return new ResponseEntity<>(updated, HttpStatus.OK);
     }
 }

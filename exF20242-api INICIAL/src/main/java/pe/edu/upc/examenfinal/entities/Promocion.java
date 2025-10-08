@@ -15,7 +15,7 @@ public class Promocion implements Serializable {
     private String nombre;
 
     @Column(nullable = false)
-    private Double descuento; // porcentaje o monto
+    private Double descuento;
 
     @ManyToOne
     @JoinColumn(name = "paquete_turistico_id", nullable = true)

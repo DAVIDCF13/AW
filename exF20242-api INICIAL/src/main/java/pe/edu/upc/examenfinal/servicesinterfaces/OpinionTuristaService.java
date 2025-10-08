@@ -8,6 +8,7 @@ import pe.edu.upc.examenfinal.repositories.OpinionTuristaRepository;
 import pe.edu.upc.examenfinal.repositories.UsuarioRepository;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class OpinionTuristaService {
@@ -24,11 +25,18 @@ public class OpinionTuristaService {
         this.destinoRepository = destinoRepository;
     }
 
-    public List<OpinionTurista> findAll() {
-        return opinionTuristaRepository.findAll();
+    private OpinionTuristaDTO toDTO(OpinionTurista op) {
+        if (op == null) return null;
+        OpinionTuristaDTO dto = new OpinionTuristaDTO();
+        dto.setId(op.getId());
+        dto.setComentario(op.getComentario());
+        dto.setCalificacion(op.getCalificacion());
+        dto.setUsuarioId(op.getUsuario() != null ? op.getUsuario().getId() : null);
+        dto.setDestinoId(op.getDestino() != null ? op.getDestino().getId() : null);
+        return dto;
     }
 
-    public OpinionTurista create(OpinionTuristaDTO dto) {
+    private OpinionTurista toEntity(OpinionTuristaDTO dto) {
         OpinionTurista opinion = new OpinionTurista();
         opinion.setComentario(dto.getComentario());
         opinion.setCalificacion(dto.getCalificacion());
@@ -36,11 +44,25 @@ public class OpinionTuristaService {
         opinion.setUsuario(usuarioRepository.findById(dto.getUsuarioId()).orElse(null));
         opinion.setDestino(destinoRepository.findById(dto.getDestinoId()).orElse(null));
 
-        return opinionTuristaRepository.save(opinion);
+        return opinion;
     }
 
-    public OpinionTurista update(Long id, OpinionTuristaDTO dto) {
+    public List<OpinionTuristaDTO> findAll() {
+        return opinionTuristaRepository.findAll().stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public OpinionTuristaDTO create(OpinionTuristaDTO dto) {
+        OpinionTurista opinionToSave = toEntity(dto);
+        OpinionTurista savedOpinion = opinionTuristaRepository.save(opinionToSave);
+
+        return toDTO(savedOpinion);
+    }
+
+    public OpinionTuristaDTO update(Long id, OpinionTuristaDTO dto) {
         OpinionTurista opinion = opinionTuristaRepository.findById(id).orElse(null);
+
         if (opinion != null) {
             opinion.setComentario(dto.getComentario());
             opinion.setCalificacion(dto.getCalificacion());
@@ -48,7 +70,8 @@ public class OpinionTuristaService {
             opinion.setUsuario(usuarioRepository.findById(dto.getUsuarioId()).orElse(null));
             opinion.setDestino(destinoRepository.findById(dto.getDestinoId()).orElse(null));
 
-            return opinionTuristaRepository.save(opinion);
+            OpinionTurista updatedOpinion = opinionTuristaRepository.save(opinion);
+            return toDTO(updatedOpinion);
         }
         return null;
     }

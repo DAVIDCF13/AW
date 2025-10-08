@@ -1,9 +1,13 @@
 package pe.edu.upc.examenfinal.controllers;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.upc.examenfinal.dtos.TransporteDTO;
 import pe.edu.upc.examenfinal.servicesinterfaces.TransporteService;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -18,17 +22,25 @@ public class TransporteController {
     }
 
     @GetMapping
-    public List<TransporteDTO> findAll() {
-        return transporteService.findAllDTO();
+    @PreAuthorize("hasAnyRole('TURISTA','ADMINISTRADOR')")
+    public ResponseEntity<List<TransporteDTO>> findAll() {
+        return new ResponseEntity<>(transporteService.findAllDTO(), HttpStatus.OK);
     }
 
     @PostMapping("/inserta")
-    public TransporteDTO create(@RequestBody TransporteDTO dto) {
-        return transporteService.create(dto);
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public ResponseEntity<TransporteDTO> create(@Valid @RequestBody TransporteDTO dto) {
+        return new ResponseEntity<>(transporteService.create(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/modifica/{id}")
-    public TransporteDTO update(@PathVariable Long id, @RequestBody TransporteDTO dto) {
-        return transporteService.update(id, dto);
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public ResponseEntity<TransporteDTO> update(@PathVariable Long id, @Valid @RequestBody TransporteDTO dto) {
+        TransporteDTO updated = transporteService.update(id, dto);
+
+        if (updated == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(updated, HttpStatus.OK);
     }
 }

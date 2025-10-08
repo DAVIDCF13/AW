@@ -23,7 +23,6 @@ public class Usuario implements Serializable {
     @JoinColumn(name = "rol_id", nullable = false)
     private Rol rol;
 
-    // Getters y Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

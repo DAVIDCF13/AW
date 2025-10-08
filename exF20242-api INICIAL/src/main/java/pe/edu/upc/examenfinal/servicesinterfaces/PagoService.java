@@ -82,4 +82,19 @@ public class PagoService {
         }
         return null;
     }
+
+    public List<PagoDTO> findPagosEntreAnios(int anioInicio, int anioFin) {
+        return pagoRepository.findPagosEntreAnios(anioInicio, anioFin)
+                .stream().map(this::toDTO).toList();
+    }
+
+    private PagoDTO toDTO(Pago pago) {
+        return new PagoDTO(
+                pago.getId(),
+                pago.getMonto(),
+                pago.getFecha(),
+                pago.getUsuario().getId(),
+                pago.getReserva().getId()
+        );
+    }
 }

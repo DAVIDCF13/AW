@@ -2,10 +2,13 @@ package pe.edu.upc.examenfinal.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import pe.edu.upc.examenfinal.dtos.DestinoDTO;
 import pe.edu.upc.examenfinal.entities.Destino;
 import pe.edu.upc.examenfinal.servicesinterfaces.DestinoService;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -19,17 +22,20 @@ public class DestinoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('TURISTA', 'LOCAL', 'ADMINISTRADOR')")
     public ResponseEntity<List<Destino>> findAll() {
         return new ResponseEntity<>(destinoService.findAll(), HttpStatus.OK);
     }
 
     @PostMapping("/inserta")
-    public ResponseEntity<Destino> create(@RequestBody Destino destino) {
-        return new ResponseEntity<>(destinoService.create(destino), HttpStatus.CREATED);
+    @PreAuthorize("hasAnyRole('LOCAL', 'ADMINISTRADOR')")
+    public ResponseEntity<Destino> create(@Valid @RequestBody DestinoDTO destinoDTO) {
+        return new ResponseEntity<>(destinoService.create(destinoDTO), HttpStatus.CREATED);
     }
 
     @PutMapping("/modifica/{id}")
-    public ResponseEntity<Destino> update(@PathVariable Long id, @RequestBody Destino destino) {
-        return new ResponseEntity<>(destinoService.update(id, destino), HttpStatus.OK);
+    @PreAuthorize("hasAnyRole('LOCAL', 'ADMINISTRADOR')")
+    public ResponseEntity<Destino> update(@PathVariable Long id, @Valid @RequestBody DestinoDTO destinoDTO) {
+        return new ResponseEntity<>(destinoService.update(id, destinoDTO), HttpStatus.OK);
     }
 }

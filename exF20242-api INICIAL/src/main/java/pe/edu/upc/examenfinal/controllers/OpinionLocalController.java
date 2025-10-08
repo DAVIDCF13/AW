@@ -2,17 +2,19 @@ package pe.edu.upc.examenfinal.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.upc.examenfinal.dtos.OpinionLocalDTO;
-import pe.edu.upc.examenfinal.entities.OpinionLocal;
 import pe.edu.upc.examenfinal.servicesinterfaces.OpinionLocalService;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
 @RequestMapping("/opinionLocal")
 @CrossOrigin
 public class OpinionLocalController {
+
     private final OpinionLocalService opinionLocalService;
 
     public OpinionLocalController(OpinionLocalService opinionLocalService) {
@@ -20,34 +22,27 @@ public class OpinionLocalController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'LOCAL')")
     public ResponseEntity<List<OpinionLocalDTO>> findAll() {
         return new ResponseEntity<>(opinionLocalService.findAll(), HttpStatus.OK);
     }
 
     @PostMapping("/inserta")
-    public ResponseEntity<OpinionLocalDTO> create(@RequestBody OpinionLocalDTO dto) {
-        OpinionLocal op = opinionLocalService.create(dto);
-        OpinionLocalDTO result = new OpinionLocalDTO(
-                op.getId(),
-                op.getComentario(),
-                op.getCalificacion(),
-                op.getUsuario().getId(),
-                op.getProductoLocal().getId()
-        );
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'LOCAL')")
+    public ResponseEntity<OpinionLocalDTO> create(@Valid @RequestBody OpinionLocalDTO dto) {
+        OpinionLocalDTO result = opinionLocalService.create(dto);
         return new ResponseEntity<>(result, HttpStatus.CREATED);
     }
 
     @PutMapping("/modifica/{id}")
-    public ResponseEntity<OpinionLocalDTO> update(@PathVariable Long id, @RequestBody OpinionLocalDTO dto) {
-        OpinionLocal op = opinionLocalService.update(id, dto);
-        if(op == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        OpinionLocalDTO result = new OpinionLocalDTO(
-                op.getId(),
-                op.getComentario(),
-                op.getCalificacion(),
-                op.getUsuario().getId(),
-                op.getProductoLocal().getId()
-        );
-        return new ResponseEntity<>(result, HttpStatus.OK);
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'LOCAL')")
+    public ResponseEntity<OpinionLocalDTO> update(@PathVariable Long id, @Valid @RequestBody OpinionLocalDTO dto) {
+        OpinionLocalDTO updated = opinionLocalService.update(id, dto);
+
+        if (updated == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        return new ResponseEntity<>(updated, HttpStatus.OK);
     }
 }

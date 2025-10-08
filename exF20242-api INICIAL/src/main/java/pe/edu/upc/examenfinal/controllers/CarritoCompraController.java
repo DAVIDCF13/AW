@@ -1,9 +1,13 @@
 package pe.edu.upc.examenfinal.controllers;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.upc.examenfinal.dtos.CarritoCompraDTO;
 import pe.edu.upc.examenfinal.servicesinterfaces.CarritoCompraService;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -18,17 +22,27 @@ public class CarritoCompraController {
     }
 
     @GetMapping
-    public List<CarritoCompraDTO> findAll() {
-        return carritoCompraService.findAll();
+    @PreAuthorize("hasAnyRole('TURISTA', 'ADMINISTRADOR')")
+    public ResponseEntity<List<CarritoCompraDTO>> findAll() {
+        return ResponseEntity.ok(carritoCompraService.findAllDTO());
     }
 
     @PostMapping("/inserta")
-    public CarritoCompraDTO create(@RequestBody CarritoCompraDTO dto) {
-        return carritoCompraService.create(dto);
+    @PreAuthorize("hasAnyRole('TURISTA', 'ADMINISTRADOR')")
+    public ResponseEntity<CarritoCompraDTO> create(@Valid @RequestBody CarritoCompraDTO dto) {
+        CarritoCompraDTO saved = carritoCompraService.create(dto);
+        return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 
     @PutMapping("/modifica/{id}")
-    public CarritoCompraDTO update(@PathVariable Long id, @RequestBody CarritoCompraDTO dto) {
-        return carritoCompraService.update(id, dto);
+    @PreAuthorize("hasAnyRole('TURISTA', 'ADMINISTRADOR')")
+    public ResponseEntity<CarritoCompraDTO> update(@PathVariable Long id, @Valid @RequestBody CarritoCompraDTO dto) {
+        CarritoCompraDTO updated = carritoCompraService.update(id, dto);
+
+        if (updated == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(updated);
     }
 }
